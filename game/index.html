@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Cup — CYAN vs MAGENTA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="scoreboard">
+    <div class="team cyan"><span class="dot"></span><span class="team-name">CYAN</span><span id="score-cyan" class="score">0</span></div>
+    <div class="clock-wrap"><div id="clock">2:00</div><div class="clock-label">NEON CUP · 2:00 MATCH</div></div>
+    <div class="team pink"><span id="score-pink" class="score">0</span><span class="team-name">MAGENTA</span><span class="dot"></span></div>
+  </header>
+  <div id="subbar">
+    <span id="possession">○ Loose ball</span>
+    <span class="stamina-wrap">SPRINT <span class="stamina"><span id="stamina-fill"></span></span></span>
+    <span class="hint">WASD move · Shift sprint · Space pass · Click shoot</span>
+  </div>
+  <div id="stage">
+    <canvas id="pitch" width="1280" height="600"></canvas>
+    <div id="goal-banner" class="hidden"><span id="goal-banner-text">GOAL!</span></div>
+    <div id="overlay">
+      <h1 id="overlay-title">NEON CUP</h1>
+      <p id="overlay-text"></p>
+      <button id="overlay-btn">Kick off</button>
+    </div>
+  </div>
+  <ul id="events"></ul>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
