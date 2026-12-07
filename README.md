@@ -1,7 +1,11 @@
+[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/imart2/neon-cup-soccer/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/imart2/neon-cup-soccer/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+
 # Neon Cup — CYAN vs MAGENTA
 
 A complete, original 2D soccer game for the make.fun bounty
-“Make the best soccer game” (best-soccer-game-20261207-1600).
+[“Make the best soccer game”](https://make.fun/bounty/best-soccer-game-20261207-1600) (best-soccer-game-20261207-1600).
 It runs offline in a desktop browser from static files, with no network
 request, no library and no build step.
 
