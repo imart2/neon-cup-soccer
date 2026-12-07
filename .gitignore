@@ -1,0 +1,10 @@
+# Local build artefacts and the bounty kit — never part of the entry.
+kit/
+out/
+tools/
+*.tar.gz
+
+# Editor / OS / runtime leftovers
+.DS_Store
+node_modules/
+*.log
