@@ -22,7 +22,7 @@ const els = {
   events: $('events'), banner: $('goal-banner'), bannerText: $('goal-banner-text'),
   overlay: $('overlay'), overlayTitle: $('overlay-title'),
   overlayText: $('overlay-text'), overlayBtn: $('overlay-btn'),
-  possession: $('possession'),
+  possession: $('possession'), shots: $('shots'),
 };
 
 function fmtClock(s) {
@@ -41,6 +41,7 @@ function updateHUD() {
   const owner = ballOwnerTeam(world);
   els.possession.textContent = owner ? (owner === 'cyan' ? '● CYAN ball' : '● MAGENTA ball') : '○ Loose ball';
   els.possession.style.color = owner === 'cyan' ? '#22d3ee' : owner === 'pink' ? '#f472b6' : '#94a3b8';
+  els.shots.textContent = `SHOTS ${world.shotCount.cyan}–${world.shotCount.pink}`;
 }
 
 function showOverlay(title, text, btn) {
@@ -110,17 +111,31 @@ function humanShoot(p, tx, ty) {
   const lift = d > 320 ? 260 : 120;
   kickBall(world, p, tx, ty, BALL.shotSpeed, lift);
   world.shotCount.cyan++;
+  world.aimHold = 0.9; // the aim line lingers briefly after the shot
   audio.kick();
 }
 
 function aiShoot(p, tx, ty) {
   kickBall(world, p, tx, ty, BALL.shotSpeed * 0.92, 200);
   world.shotCount.pink++;
+  world.aimHold = 0.9;
   audio.kick();
+}
+
+// The AI's pass: same kick as the human's Space pass, with a marker
+// on the receiver so the pass reads on the pitch.
+function aiPass(p, target) {
+  kickBall(world, p, target.x, target.y, BALL.passSpeed, 0);
+  world.passCount[p.team]++;
+  world.passFlash = { x: target.x, y: target.y, t: 0.9 };
+  audio.pass();
+  addEvent(world, `Pass — ${p.team === 'cyan' ? 'CYAN' : 'MAGENTA'} ${p.number} to ${target.number}`);
 }
 
 let switchTimer = 0;
 function step(dt) {
+  if (world.passFlash && world.passFlash.t > 0) world.passFlash.t -= dt;
+  if (world.aimHold > 0) world.aimHold -= dt;
   if (world.state === 'play') {
     world.clock -= dt;
     if (world.clock <= 0) { world.clock = 0; endMatch(); return; }
@@ -172,6 +187,7 @@ function step(dt) {
       if (target) {
         kickBall(world, me, target.x, target.y, BALL.passSpeed, 0);
         world.passCount.cyan++;
+        world.passFlash = { x: target.x, y: target.y, t: 0.9 };
         audio.pass();
         addEvent(world, `Pass — CYAN ${me.number} to ${target.number}`);
       }
@@ -185,7 +201,7 @@ function step(dt) {
     if (near) humanShoot(me, target.x, target.y);
   }
 
-  updateAI(world, dt, aiShoot);
+  updateAI(world, dt, aiShoot, aiPass);
   stepPlayers(world, dt);
   stepBall(world, dt);
 
@@ -199,6 +215,8 @@ function applyShotState(name) {
   const cy = PITCH.y + PITCH.h / 2;
   if (name === 'kickoff') {
     world.state = 'play'; world.clock = 120; world.score = { cyan: 0, pink: 0 };
+    world.aimHold = 2.0; // aim guide visible from the kickoff
+    input.pointer = { x: 1150, y: 300 }; // aim guide points at the right goal
     hideOverlay();
   } else if (name === 'play') {
     world.state = 'play'; world.clock = 83; world.score = { cyan: 1, pink: 0 };
@@ -208,11 +226,14 @@ function applyShotState(name) {
     fwd.x = world.ball.x - 70; fwd.y = world.ball.y + 50;
     world.controlledIndex = 4;
     world.shotCount = { cyan: 3, pink: 1 };
+    world.aimHold = 2.0; // the shot was just taken: aim line still shows
+    input.pointer = { x: 1150, y: 300 }; // aim guide on the shot at goal
     addEvent(world, 'Shot! CYAN 4 drives at goal');
     hideOverlay();
   } else if (name === 'goal') {
     world.state = 'goal'; world.goalTimer = 1.8; world.goalScorer = 'cyan';
     world.clock = 47; world.score = { cyan: 2, pink: 1 };
+    world.shotCount = { cyan: 5, pink: 3 };
     world.ball.x = PITCH.x + PITCH.w + 12; world.ball.y = cy + 10; world.ball.vx = 0; world.ball.vy = 0;
     world.crowdExcite = 1;
     els.bannerText.textContent = 'GOAL! CYAN 2–1';
@@ -232,6 +253,8 @@ let last = performance.now();
 function loop(now) {
   const dt = Math.min(0.033, (now - last) / 1000);
   last = now;
+  world.aimX = input.pointer.x;
+  world.aimY = input.pointer.y;
   step(dt);
   drawWorld(ctx, world, now / 1000);
   requestAnimationFrame(loop);

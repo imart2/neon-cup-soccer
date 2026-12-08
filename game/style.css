@@ -23,13 +23,14 @@ body {
 .clock-label { font-size: 11px; letter-spacing: .22em; color: #94a3b8; margin-top: 2px; }
 #subbar {
   display: flex; align-items: center; gap: 14px;
-  padding: 7px 12px 7px 6px; font-size: 13px; color: #cbd5e1;
+  padding: 7px 20px 7px 6px; font-size: 13px; color: #cbd5e1;
 }
 #possession { flex-shrink: 0; }
 .stamina-wrap { flex-shrink: 0; }
 .stamina-wrap { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: .08em; }
 .stamina { display: inline-block; width: 130px; height: 10px; background: #1e293b; border-radius: 6px; overflow: hidden; }
 #stamina-fill { display: block; height: 100%; width: 100%; background: #4ade80; }
+.shots { font-weight: 700; letter-spacing: .08em; color: #e2e8f0; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
 .hint { margin-left: auto; color: #94a3b8; font-size: 11px; white-space: nowrap; flex-shrink: 0; }
 #stage { position: relative; width: 1280px; height: 600px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(148,163,184,.35); }
 canvas { display: block; width: 1280px; height: 600px; }

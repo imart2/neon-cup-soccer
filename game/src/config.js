@@ -18,7 +18,7 @@ export const PLAYER = {
   staminaRegen: 22,
 };
 export const BALL = {
-  radius: 9,
+  radius: 10,
   friction: 0.4, // per-second velocity damping factor, applied as exp decay
   maxSpeed: 920,
   dribblePush: 300,

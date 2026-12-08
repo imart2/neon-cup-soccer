@@ -44,6 +44,9 @@ export function createWorld() {
     events: ['Kickoff — CYAN to start'],
     shotCount: { cyan: 0, pink: 0 },
     passCount: { cyan: 0, pink: 0 },
+    passFlash: null, // {x, y, t} — fading ring where the last pass is headed
+    aimX: null, aimY: null, // pointer position, for the shot aim guide
+    aimHold: 0, // seconds the aim line lingers after a shot
   };
 }
 

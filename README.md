@@ -18,8 +18,11 @@ static server). Click **Kick off** or press Enter.
   nearest the ball (yellow ring). Control switches automatically.
 - **Sprint:** hold Shift — drains stamina (green ring around your player),
   walk to recharge.
-- **Pass:** Space — passes to the best-placed teammate in your move direction.
-- **Shoot:** click the mouse — shoots toward the click point. Long shots rise.
+- **Pass:** Space — passes to the best-placed teammate in your move direction;
+  a gold ring marks the receiver.
+- **Shoot:** click the mouse — shoots toward the click point. A dashed aim
+  guide shows where the shot is going while you line it up, and lingers
+  briefly after the shot. Long shots rise.
 - **Mute:** M.
 
 ## The match
@@ -27,11 +30,14 @@ static server). Click **Kick off** or press Enter.
 - 5-a-side, 2-minute match. CYAN attacks right, MAGENTA attacks left.
 - Goalkeepers track the ball and dive at close, fast shots.
 - Magenta AI presses the ball carrier, holds defensive shape, supports
-  its ball carrier, and shoots inside range.
-- After a goal the crowd jumps, a GOAL banner shows, and the conceding
-  team kicks off again.
+  its ball carrier, slips a pass to an open teammate when pressed, and
+  shoots inside range.
+- After a goal the crowd jumps, confetti rains, the scorers celebrate,
+  a GOAL banner shows, and the conceding team kicks off again.
 - At 0:00 the whistle blows, the FULL TIME overlay shows the result,
   and Play again restarts.
+- The scoreboard shows the score and the clock; the bar below it shows
+  possession, sprint stamina, and the shots count for both teams.
 
 ## What is in the game
 
@@ -40,9 +46,11 @@ static server). Click **Kick off** or press Enter.
 - `game/src/config.js` — every tunable number (pitch, speeds, stamina).
 - `game/src/world.js` — match state: teams, formations, ball, score, clock.
 - `game/src/input.js` — keyboard + mouse, one intent per frame.
-- `game/src/ai.js` — pressing, support runs, goalkeeping, AI shooting.
+- `game/src/ai.js` — pressing, support runs, goalkeeping, AI shooting,
+  and `aiPassDecision`: a pressed carrier passes to an open teammate.
 - `game/src/physics.js` — ball and player movement, kicks, goal detection.
-- `game/src/render.js` — pitch, crowd, players, ball.
+- `game/src/render.js` — pitch, stands and crowd, corner flags, goal nets,
+  player kits, the ball, the aim guide, pass marker and goal confetti.
 - `game/src/audio.js` — sounds synthesised with WebAudio, no audio files.
 - `game/src/main.js` — the loop, goals, clock, HUD, overlays, shot states.
 

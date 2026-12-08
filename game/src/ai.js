@@ -39,7 +39,7 @@ export function steerToward(p, tx, ty, speed, dt) {
   if (sp > speed) { p.vx = (p.vx / sp) * speed; p.vy = (p.vy / sp) * speed; }
 }
 
-export function updateAI(world, dt, onShoot) {
+export function updateAI(world, dt, onShoot, onPass) {
   const { ball, players } = world;
   const ballTeam = ballOwnerTeam(world);
   players.forEach((p, i) => {
@@ -47,13 +47,21 @@ export function updateAI(world, dt, onShoot) {
     if (p.role === 'GK') return updateGoalkeeper(world, p, dt);
     const hasBall = ballTeam === p.team;
     if (hasBall && nearestToBall(world, p.team) === p) {
-      // Ball carrier: dribble toward the enemy goal, shoot when close.
+      // Ball carrier: dribble toward the enemy goal, shoot when close,
+      // or slip a pass to an open teammate when pressed.
       const goalX = p.team === 'cyan' ? PITCH.x + PITCH.w : PITCH.x;
       const goalY = PITCH.y + PITCH.h / 2;
       const dGoal = dist(p.x, p.y, goalX, goalY);
-      if (dGoal < AI.shootRange && p.kickCooldown <= 0) {
-        onShoot(p, goalX, goalY + (Math.random() - 0.5) * 60);
-        return;
+      if (p.kickCooldown <= 0) {
+        if (dGoal < AI.shootRange) {
+          onShoot(p, goalX, goalY + (Math.random() - 0.5) * 60);
+          return;
+        }
+        const target = aiPassDecision(world, p);
+        if (target) {
+          onPass(p, target);
+          return;
+        }
       }
       steerToward(p, goalX, goalY + (p.y - goalY) * 0.3, 225, dt);
     } else if (ballTeam === p.team) {
@@ -71,6 +79,42 @@ export function updateAI(world, dt, onShoot) {
       }
     }
   });
+}
+
+// The ball carrier passes when an opponent is closing in and a teammate
+// is open further up the pitch; otherwise it keeps dribbling.
+export function aiPassDecision(world, carrier) {
+  if (nearestOpponentDistance(world, carrier) > 65) return null;
+  return openTeammateAhead(world, carrier);
+}
+
+function nearestOpponentDistance(world, p) {
+  let best = Infinity;
+  for (const q of world.players) {
+    if (q.team === p.team) continue;
+    best = Math.min(best, dist(p.x, p.y, q.x, q.y));
+  }
+  return best;
+}
+
+// Best-placed teammate ahead of the carrier: open (no opponent within 80)
+// and furthest up the pitch, so the pass moves the attack forward.
+function openTeammateAhead(world, carrier) {
+  const ahead = carrier.team === 'cyan' ? 1 : -1;
+  let best = null, bestScore = -Infinity;
+  for (const p of world.players) {
+    if (p.team !== carrier.team || p === carrier || p.role === 'GK') continue;
+    if ((p.x - carrier.x) * ahead < 40) continue; // must be ahead
+    let oppD = Infinity;
+    for (const q of world.players) {
+      if (q.team === carrier.team) continue;
+      oppD = Math.min(oppD, dist(p.x, p.y, q.x, q.y));
+    }
+    if (oppD < 80) continue; // marked, not open
+    const score = (p.x - carrier.x) * ahead - Math.abs(p.y - (PITCH.y + PITCH.h / 2)) * 0.1;
+    if (score > bestScore) { bestScore = score; best = p; }
+  }
+  return best;
 }
 
 function updateGoalkeeper(world, gk, dt) {
